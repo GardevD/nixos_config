@@ -5,13 +5,15 @@
     # common modules across hosts
     ./homeManagerModules/bash.nix
     ./homeManagerModules/git.nix
+    ./homeManagerModules/nvim
     ./homeManagerModules/zoxide.nix
     ./homeManagerModules/eza.nix
-    inputs.nixCats-lazyVim.homeModules.default
+    
+    #inputs.nixCats-lazyVim.homeModules.default
     # inputs.impermanence.homeManagerModules.impermanence
   ];
 
-  nvim.enable = true;
+  #nvim.enable = true;
 
   # Home Manager needs a bit of information about you and the paths it should
   # manage.

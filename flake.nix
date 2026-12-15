@@ -2,7 +2,7 @@
   description = "Nixos config flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nix-matlab = {
       # Recommended if you also override the default nixpkgs flake, common among
       # nixos-unstable users:
@@ -16,7 +16,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -32,6 +32,7 @@
     nixCats-lazyVim.url = "path:flakes/nixCats-lazyVim";
     comma.url = "github:nix-community/comma";
     nix-index.url = "github:nix-community/nix-index";
+    dms.url = "github:AvengeMedia/DankMaterialShell";
   };
 
   nixConfig = {
@@ -43,7 +44,7 @@
     ];
   };
 
-  outputs = { self, nixpkgs, nix-matlab, home-manager, nixvim, impermanence, factorioSpaceAge, nixos-raspberrypi, sops-nix, ... }@inputs:
+  outputs = { self, nixpkgs, nix-matlab, home-manager, nixvim, impermanence, factorioSpaceAge, nixos-raspberrypi, sops-nix, dms, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -59,7 +60,7 @@
     {
       nixosConfigurations.g15 = nixpkgs.lib.nixosSystem {
           specialArgs = {inherit inputs; inherit factorio; a = impermanence.homeManagerModules.impermanence; };
-           modules = [ 
+           modules = [
             (import ./hosts/g15/default.nix flake-overlays)
 
             home-manager.nixosModules.home-manager

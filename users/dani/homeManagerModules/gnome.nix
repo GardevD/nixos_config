@@ -3,7 +3,7 @@ with lib.hm.gvariant;
 {
   dconf.settings = {
     "org/gnome/desktop/input-sources" = {
-      sources = [ (mkTuple ["xkb" "hu"]) (mkTuple ["xkb" "dk"]) (mkTuple ["ibus" "pinyin"]) ];
+      sources = [ (mkTuple ["xkb" "hu"]) (mkTuple ["xkb" "dk"]) (mkTuple ["fcitx5" "pinyin"]) ];
       xkb-options = [ # rules explained in evdev.lst
         "grp:win_space_toggle"
         "numpad:mac"

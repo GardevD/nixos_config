@@ -12,13 +12,61 @@ flake-overlays:
       ../nixosModules/common.nix
       ../nixosModules/gnome.nix
       ../nixosModules/impermanence.nix
+      ../nixosModules/zram.nix
       ./users
      #inputs.home-manager.nixosModules.default
 
     ];
 
+  # config for qemu vm from config
+  virtualisation.vmVariant = {
+    virtualisation = {
+      memorySize = 4096;
+      cores = 4;
+      diskSize = 3 * 1024;
+    };
+  };
+
+  programs.niri.enable = true;
+
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-cuda;
+    # Optional: pre-load specific models upon system rebuild
+    loadModels = [ "phi4-mini:q4_K_M" "qwen2.5:3b" ]; 
+  };
+
   # Seba's sdr
   hardware.rtl-sdr.enable = true;
+
+  # hackrf sdr
+  hardware.hackrf.enable = true;
+
+  # nix-ld for dynamic linking
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      icu
+      libX11
+      libXext
+      libXi
+      libXrandr
+      libXrender
+      libxcb
+      libglvnd
+      vulkan-loader
+      fuse # for appimage
+      gmp
+      glib
+      libxkbcommon
+      wayland
+      fontconfig.lib
+      freetype
+      dbus.lib
+      alsa-lib
+    ];
+  };
+
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -67,6 +115,53 @@ flake-overlays:
   # chinese IME
   i18n.inputMethod = {
     enable = true;
+    type = "fcitx5";
+
+    fcitx5 = {
+      waylandFrontend = true;
+
+      # remove if in the future homemanger is used for this
+      ignoreUserConfig = true;
+
+      settings = {
+        globalOptions = {
+          "Hotkey/TriggerKeys" = {
+            "0" = "Super+space";
+          };
+
+          Behavior = {
+            OverrideXkbOption = false;
+            CustomXkbOption = "caps:escape,numpad:mac";
+          };
+        };
+
+        inputMethod = {
+          GroupOrder."0" = "Default";
+
+          "Groups/0" = {
+            Name = "Default";
+            "Default Layout" = "hu";
+            DefaultIM = "keyboard-hu";
+          };
+
+          "Groups/0/Items/0".Name = "keyboard-hu";
+          "Groups/0/Items/1".Name = "keyboard-dk";
+          "Groups/0/Items/2".Name = "pinyin";
+        };
+      };
+
+      addons = with pkgs; [
+        qt6Packages.fcitx5-chinese-addons
+        kdePackages.fcitx5-configtool
+      ];
+    };
+  };
+
+  # autostart necessary programs (e.g. IME) if not on GNOME or other desktop manager
+  services.xserver.desktopManager.runXdgAutostartIfNone = true;
+  /*
+  i18n.inputMethod = {
+    enable = true;
     type = "ibus";
     ibus = {
       engines = with pkgs.ibus-engines; [
@@ -74,6 +169,7 @@ flake-overlays:
       ];
     };
   };
+  */
 
 
   # Set your time zone based on location
@@ -131,6 +227,16 @@ flake-overlays:
 
 
   environment.systemPackages = with pkgs; [
+      cargo
+      (gnuradio.override {
+           extraPackages = with gnuradioPackages; [
+               osmosdr
+           ];
+           extraPythonPackages = with gnuradio.python.pkgs; [
+               numpy
+           ];
+      })
+      satdump
       dunst
       eww
       git
@@ -141,7 +247,7 @@ flake-overlays:
       wofi
       rofi
       swww
-      vim
+      #vim
       vivaldi
       waybar
       #waybar workspaces display fix:

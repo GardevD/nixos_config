@@ -26,6 +26,8 @@
   programs.fuse.userAllowOther = true; # needed for home-manager impermanence config
 
 
+  boot.initrd.systemd.enable = false; # TODO: look into this furhter
+
   boot.initrd.postMountCommands = lib.mkAfter ''
     timestamp=$(date "+%Y-%m-%d_%H-%M-%S")
     zfs snapshot rpool/root@archived-$timestamp

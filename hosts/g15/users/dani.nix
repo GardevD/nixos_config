@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   imports = [
     ../../../users/dani
@@ -7,16 +7,29 @@
 
   # to do make an option for extra directories in impermanence module
   home-manager.users.dani = {
-    imports = [ 
+    imports = [
       ../../../users/dani/homeManagerModules/impermanence.nix
       ../../../users/dani/homeManagerModules/gnome.nix
       ../../../users/dani/homeManagerModules/hyprland.nix
+      ../../../users/dani/homeManagerModules/mpv.nix
+      ../../../users/dani/homeManagerModules/niri
+      # TODO: remove
+      #inputs.dms.homeModules.dank-material-shell
     ];
+
+    /*
+    # TODO: remove
+    programs.dank-material-shell = {
+      enable = true;
+      #niri.enableSpawn = true;
+    };
+    */
+
     home.persistence."/persistence" = {
       directories = [
         "ctf"
         "Documents"
-        "Downloads" # to do remove
+        "Downloads" # TODO: remove
         "Games"
         "Music"
         "obsidian"
