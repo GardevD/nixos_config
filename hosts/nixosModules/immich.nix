@@ -2,7 +2,6 @@
 {
   services.immich = {
     enable = true;
-    database.enableVectors = false;
     host = "0.0.0.0";
     mediaLocation = "/vault/immich/";
     openFirewall = true;

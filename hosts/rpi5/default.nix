@@ -9,8 +9,9 @@
     ../nixosModules/impermanence.nix
     ../nixosModules/msmtp.nix
     ../nixosModules/wireguard-server.nix
-    ../nixosModules/ssh-server.nix
+    ../nixosModules/ssh-server
     ../nixosModules/zed.nix
+    #../nixosModules/zram.nix TODO:
   ];
   networking.hostName = "rpi5";
 
