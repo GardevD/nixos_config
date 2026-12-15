@@ -2,7 +2,7 @@
   description = "Nixos config flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nix-matlab = {
       # Recommended if you also override the default nixpkgs flake, common among
       # nixos-unstable users:
@@ -16,7 +16,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -26,13 +26,12 @@
     };
 
     impermanence.url = "github:nix-community/impermanence";
-    factorioSpaceAge.url = "github:priegger/nixpkgs/update-factorio";
-    factorioSpaceAge.flake = false;
+    #factorioSpaceAge.url = "github:priegger/nixpkgs/update-factorio";
+    #factorioSpaceAge.flake = false;
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-    nixCats-lazyVim.url = "path:flakes/nixCats-lazyVim";
     comma.url = "github:nix-community/comma";
     nix-index.url = "github:nix-community/nix-index";
-    dms.url = "github:AvengeMedia/DankMaterialShell";
+    #dms.url = "github:AvengeMedia/DankMaterialShell";
   };
 
   nixConfig = {
@@ -44,22 +43,17 @@
     ];
   };
 
-  outputs = { self, nixpkgs, nix-matlab, home-manager, nixvim, impermanence, factorioSpaceAge, nixos-raspberrypi, sops-nix, dms, ... }@inputs:
+  outputs = { self, nixpkgs, nix-matlab, home-manager, nixvim, impermanence, nixos-raspberrypi, sops-nix, /*dms,*/ ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       flake-overlays = [
         nix-matlab.overlay
       ];
-
-      factorio = import factorioSpaceAge {
-        inherit system;
-        config = {};
-      };
     in
     {
       nixosConfigurations.g15 = nixpkgs.lib.nixosSystem {
-          specialArgs = {inherit inputs; inherit factorio; a = impermanence.homeManagerModules.impermanence; };
+          specialArgs = {inherit inputs; a = impermanence.homeManagerModules.impermanence; };
            modules = [
             (import ./hosts/g15/default.nix flake-overlays)
 

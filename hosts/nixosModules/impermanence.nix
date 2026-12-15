@@ -1,4 +1,4 @@
-{ lib, inputs, ... }: {
+{ lib, inputs, pkgs, ... }: {
   imports = [
     inputs.impermanence.nixosModules.impermanence
   ];
@@ -25,24 +25,44 @@
   };
   programs.fuse.userAllowOther = true; # needed for home-manager impermanence config
 
+  boot.initrd.systemd.services.zfs-archive-rollback = {
+    description = "Archive and rollback ZFS root dataset";
+    wantedBy = [
+      "initrd.target"
+    ];
+    after = [
+      "zfs-import-rpool.service"
+      "sysroot.mount"
+    ];
+    before = [
+      "initrd-switch-root.target"
+    ];
+    path = with pkgs; [
+      zfs
+      coreutils
+      uutils-coreutils-noprefix
+    ];
 
-  boot.initrd.systemd.enable = false; # TODO: look into this furhter
+    unitConfig.DefaultDependencies = false;
 
-  boot.initrd.postMountCommands = lib.mkAfter ''
-    timestamp=$(date "+%Y-%m-%d_%H-%M-%S")
-    zfs snapshot rpool/root@archived-$timestamp
-    zfs send rpool/root@archived-$timestamp | zfs recv rpool/archived/archived-$timestamp
-    echo "Archive snapshot created: rpool/archived/archived-$timestamp"
+    serviceConfig.Type = "oneshot";
 
-    zfs list -o name -s creation | grep '^rpool/archived/archived-' | head -n -10 | while read archive; do
-      echo "Destroying old arhcive: $archive"
-      zfs destroy -r "$archive"
-    done
+    script = ''
+      set -e
+      timestamp=$(date "+%Y-%m-%d_%H-%M-%S")
+      zfs snapshot rpool/root@archived-$timestamp
+      zfs send rpool/root@archived-$timestamp | zfs recv rpool/archived/archived-$timestamp
+      echo "Archive snapshot created: rpool/archived/archived-$timestamp"
 
-    if zfs rollback -r rpool/root@empty; then
-      echo "[initrd] ZFS rollback successful."
-    else
-      echo "[initrd] ZFS rollback failed!"
-    fi'';
+      zfs list -o name -s creation | grep '^rpool/archived/archived-' | head -n -10 | while read archive; do
+        echo "Destroying old arhcive: $archive"
+        zfs destroy -r "$archive"
+      done
 
+      if zfs rollback -r rpool/root@empty; then
+        echo "[initrd] ZFS rollback successful."
+      else
+        echo "[initrd] ZFS rollback failed!"
+      fi'';
+  };
 }

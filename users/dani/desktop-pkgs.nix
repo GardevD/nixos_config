@@ -1,4 +1,4 @@
-{pkgs, factorio, ...}:
+{pkgs, /*factorio,*/ ...}:
 {
   users.users.dani.packages = with pkgs; [
     anki
@@ -26,8 +26,10 @@
 
   programs.steam.enable = true;
 
+  /*
   # factorio
   system.extraDependencies = [
     factorio.factorio-space-age.src
   ];
+  */
 }

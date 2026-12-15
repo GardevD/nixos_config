@@ -1,6 +1,5 @@
 {pkgs, ...}:
 {
-  nixpkgs.config.allowUnfree = true;
   programs.bash = {
     enable = true;
     historyIgnore = ["ls" "l" "ll" "cd"];
