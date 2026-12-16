@@ -8,6 +8,7 @@
 
   programs.neovim = {
     enable = true;
+    withPython3 = true;
     vimAlias = true;
     extraPackages = with pkgs; [
       lua-language-server
