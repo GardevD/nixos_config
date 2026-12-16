@@ -30,17 +30,21 @@
     wantedBy = [
       "initrd.target"
     ];
+    requires = [
+      "zfs-import-rpool.service"
+      "initrd-fs.target"
+    ];
     after = [
       "zfs-import-rpool.service"
-      "sysroot.mount"
+      "initrd-fs.target"
     ];
     before = [
-      "initrd-switch-root.target"
+      "initrd.target"
     ];
     path = with pkgs; [
       zfs
-      coreutils
       uutils-coreutils-noprefix
+      gnugrep
     ];
 
     unitConfig.DefaultDependencies = false;
@@ -48,9 +52,12 @@
     serviceConfig.Type = "oneshot";
 
     script = ''
+      echo "starting rollback and archive"
       set -e
       timestamp=$(date "+%Y-%m-%d_%H-%M-%S")
+      echo "creating snapshot"
       zfs snapshot rpool/root@archived-$timestamp
+      echo "moving snapshot to dataset"
       zfs send rpool/root@archived-$timestamp | zfs recv rpool/archived/archived-$timestamp
       echo "Archive snapshot created: rpool/archived/archived-$timestamp"
 

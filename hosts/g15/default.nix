@@ -29,12 +29,14 @@ flake-overlays:
 
   programs.niri.enable = true;
 
+/*
   services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda;
     # Optional: pre-load specific models upon system rebuild
     loadModels = [ "phi4-mini:q4_K_M" "qwen2.5:3b" ]; 
   };
+*/
 
   # Seba's sdr
   hardware.rtl-sdr.enable = true;
@@ -228,6 +230,7 @@ flake-overlays:
 
   environment.systemPackages = with pkgs; [
       cargo
+      /*
       (gnuradio.override {
            extraPackages = with gnuradioPackages; [
                osmosdr
@@ -236,6 +239,7 @@ flake-overlays:
                numpy
            ];
       })
+      */
       satdump
       dunst
       eww
