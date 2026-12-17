@@ -2,7 +2,7 @@
   description = "Nixos config flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nix-matlab = {
       # Recommended if you also override the default nixpkgs flake, common among
       # nixos-unstable users:
@@ -28,7 +28,10 @@
     impermanence.url = "github:nix-community/impermanence";
     #factorioSpaceAge.url = "github:priegger/nixpkgs/update-factorio";
     #factorioSpaceAge.flake = false;
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
+    nixos-raspberrypi = {
+      url = "github:nvmd/nixos-raspberrypi/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     comma.url = "github:nix-community/comma";
     nix-index.url = "github:nix-community/nix-index";
     #dms.url = "github:AvengeMedia/DankMaterialShell";
