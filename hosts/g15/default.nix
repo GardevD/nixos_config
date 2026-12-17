@@ -29,6 +29,7 @@ flake-overlays:
 
   programs.niri.enable = true;
 
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ]; # to build rpi5 from g15
 /*
   services.ollama = {
     enable = true;
