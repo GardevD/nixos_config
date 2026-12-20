@@ -32,14 +32,12 @@
     ];
     requires = [
       "zfs-import-rpool.service"
-      "initrd-fs.target"
     ];
     after = [
       "zfs-import-rpool.service"
-      "initrd-fs.target"
     ];
     before = [
-      "initrd.target"
+      "sysroot.mount"
     ];
     path = with pkgs; [
       zfs
